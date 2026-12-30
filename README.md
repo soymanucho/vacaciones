@@ -38,4 +38,18 @@ variables de entorno del servidor (en Vercel o en `.env.local`, que no se sube a
 | `SUPABASE_PUBLISHABLE_KEY` | Clave pública; solo permite lo que deja la seguridad por fila |
 | `SUPABASE_SECRET_KEY` | Clave secreta; solo para cachés compartidas, altas y administración |
 
-Las migraciones de la base están en `supabase/migrations`.
+## Base de datos
+
+Las migraciones están en `supabase/migrations`:
+
+- `0001_esquema.sql`: tablas. Todo dato de una familia lleva `familia_id`.
+- `0002_seguridad.sql`: funciones, permisos y seguridad por fila. Cada familia solo lee y escribe lo suyo;
+  los adultos editan el catálogo y la tablet de la casa solo marca, elige y usa el cambio aleatorio.
+- `0003_catalogo_base.sql`: el catálogo que recibe precargado cada familia nueva.
+
+Las pruebas de aislamiento corren contra un Postgres local, sin tocar el proyecto real: dan de alta dos
+familias, una tablet y una cuenta sin familia, y verifican que ninguna vea ni modifique lo de otra.
+
+```bash
+supabase/pruebas/probar.sh
+```
