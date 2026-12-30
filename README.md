@@ -1,0 +1,41 @@
+# Vacaciones en familia
+
+App web para organizar el día a día de las vacaciones de una familia: qué hacer a la mañana, a la tarde y a la
+noche según el clima, las comidas, las tareas de la casa, los retos del día y las visitas. Pensada para verse de
+un pantallazo en una tablet o un monitor de la casa, y para usarse también desde el celular.
+
+Cada familia tiene su propio tablero, con sus datos separados de los de las demás.
+
+## Con qué está hecha
+
+- **Next.js** (App Router), desplegada en **Vercel**.
+- **Supabase**: base de datos, cuentas (ingreso con Google) y seguridad por fila para aislar a cada familia.
+- CSS propio, sin librerías de estilos.
+
+## Decisiones de diseño
+
+- **Todo se arma en el servidor.** Las páginas llegan como HTML completo y las acciones son formularios y
+  enlaces comunes, así que la app funciona aunque el navegador sea viejo y no corra nada de JavaScript.
+- **La pantalla se actualiza sola** cada pocos minutos y al cambiar de franja (`<meta http-equiv="refresh">`).
+- **Las claves de Supabase viven solo en el servidor.** No hay clientes de Supabase en el navegador.
+- **Zona horaria:** America/Argentina/Buenos_Aires para todo.
+
+## Desarrollo
+
+```bash
+npm install
+npm run dev      # http://localhost:3000
+npm test         # pruebas de la lógica (vitest)
+npm run build
+```
+
+Sin variables de entorno, la app muestra una vista de ejemplo. Para conectarla a Supabase hacen falta, como
+variables de entorno del servidor (en Vercel o en `.env.local`, que no se sube al repositorio):
+
+| Variable | Para qué |
+|---|---|
+| `SUPABASE_URL` | Dirección del proyecto de Supabase |
+| `SUPABASE_PUBLISHABLE_KEY` | Clave pública; solo permite lo que deja la seguridad por fila |
+| `SUPABASE_SECRET_KEY` | Clave secreta; solo para cachés compartidas, altas y administración |
+
+Las migraciones de la base están en `supabase/migrations`.

@@ -1,0 +1,484 @@
+/*
+  Estilos propios, sin librerías. Pensados para navegadores viejos:
+  flexbox simple, colores fijos (sin variables), sin "gap" ni "grid" obligatorios,
+  nada depende de hover y todo lo que se toca mide al menos 44 px.
+*/
+
+* {
+  -webkit-box-sizing: border-box;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 17px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: #f6efe1;
+  color: #1f2a37;
+  font-family: -apple-system, "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
+  line-height: 1.3;
+}
+
+h1, h2, h3, p, ul, ol {
+  margin: 0;
+  padding: 0;
+}
+
+ul, ol {
+  list-style: none;
+}
+
+a {
+  color: #0b5d57;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* ---------- Botones ---------- */
+
+.boton {
+  display: inline-block;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 2px solid #0b5d57;
+  border-radius: 10px;
+  background: #0b5d57;
+  color: #ffffff;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.boton-claro {
+  background: #ffffff;
+  color: #0b5d57;
+}
+
+.boton-chico {
+  min-width: 44px;
+  padding: 8px 12px;
+}
+
+.boton-grande {
+  display: block;
+  width: 100%;
+  padding: 14px 18px;
+  font-size: 1.15rem;
+}
+
+/* ---------- Pantallas simples (entrar, privacidad, avisos) ---------- */
+
+.hoja {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 28px 20px 40px;
+}
+
+.hoja h1 {
+  font-size: 1.9rem;
+  margin-bottom: 8px;
+}
+
+.hoja h2 {
+  font-size: 1.2rem;
+  margin: 24px 0 6px;
+}
+
+.hoja p,
+.hoja li {
+  margin-bottom: 10px;
+  font-size: 1.05rem;
+}
+
+.hoja ul {
+  list-style: disc;
+  padding-left: 22px;
+}
+
+.hoja .tarjeta {
+  margin-top: 20px;
+}
+
+.tarjeta {
+  background: #ffffff;
+  border: 1px solid #e0d5bf;
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.aviso {
+  background: #fff4cf;
+  border: 1px solid #e8cf7a;
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+
+.error {
+  background: #fde4e1;
+  border: 1px solid #e3a59d;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 12px 0;
+}
+
+.suave {
+  color: #55606e;
+}
+
+.pie {
+  margin-top: 28px;
+  font-size: 0.9rem;
+  color: #55606e;
+}
+
+/* ---------- Inicio: el día de un pantallazo ---------- */
+
+.inicio {
+  padding: 10px;
+}
+
+.encabezado {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  -webkit-align-items: center;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.encabezado .fecha {
+  -webkit-flex: 1 1 auto;
+  flex: 1 1 auto;
+  font-size: 1.7rem;
+  font-weight: 700;
+  padding: 2px 6px;
+}
+
+.encabezado .fecha:first-letter {
+  text-transform: uppercase;
+}
+
+.encabezado .clima-general {
+  font-size: 1.25rem;
+  padding: 2px 10px;
+  white-space: nowrap;
+}
+
+.encabezado .accesos {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+}
+
+.encabezado .accesos .boton {
+  margin: 3px 0 3px 8px;
+}
+
+.boton-destacado {
+  background: #d9480f;
+  border-color: #d9480f;
+  color: #ffffff;
+}
+
+.franjas {
+  display: block;
+}
+
+.franja {
+  position: relative;
+  background: #ffffff;
+  border: 1px solid #e0d5bf;
+  border-top-width: 8px;
+  border-radius: 14px;
+  padding: 10px 12px 12px;
+  margin-bottom: 10px;
+}
+
+.franja-manana {
+  border-top-color: #f2b632;
+}
+
+.franja-tarde {
+  border-top-color: #ea7a3b;
+}
+
+.franja-noche {
+  border-top-color: #44559e;
+}
+
+.franja-actual {
+  border-color: #0b5d57;
+  border-width: 3px;
+  border-top-width: 8px;
+  background: #f1fbf8;
+}
+
+.franja-cabecera {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: baseline;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+
+.franja-cabecera h2 {
+  -webkit-flex: 1 1 auto;
+  flex: 1 1 auto;
+  font-size: 1.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.franja-cabecera .ahora {
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: #0b5d57;
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 2px 8px;
+  margin-right: 8px;
+  letter-spacing: 0;
+}
+
+.franja-cabecera .clima {
+  font-size: 1.3rem;
+  white-space: nowrap;
+}
+
+.rotulo {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #6a7480;
+  margin-top: 8px;
+}
+
+.actividad {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.15;
+  margin: 2px 0 6px;
+}
+
+.actividad .extra {
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #55606e;
+}
+
+.fila {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+.fila .boton {
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+  margin-left: 8px;
+}
+
+.fila .crece {
+  -webkit-flex: 1 1 auto;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.comida {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.comida a {
+  color: #1f2a37;
+  text-decoration: underline;
+}
+
+.evento {
+  font-size: 1rem;
+  background: #eaf0fb;
+  border-radius: 8px;
+  padding: 4px 8px;
+  margin-top: 6px;
+}
+
+.paneles {
+  display: block;
+}
+
+.panel {
+  background: #ffffff;
+  border: 1px solid #e0d5bf;
+  border-radius: 14px;
+  padding: 8px 12px 10px;
+  margin-bottom: 10px;
+}
+
+.panel h2 {
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+
+.renglon {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  padding: 3px 0;
+  border-top: 1px solid #efe7d6;
+}
+
+.renglon:first-of-type {
+  border-top: 0;
+}
+
+.renglon .texto {
+  -webkit-flex: 1 1 auto;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 1.1rem;
+}
+
+.renglon .hecho {
+  color: #6a7480;
+  text-decoration: line-through;
+}
+
+.marcas {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+}
+
+.marcas form {
+  margin: 0;
+}
+
+.marca {
+  min-width: 44px;
+  min-height: 44px;
+  margin-left: 6px;
+  padding: 4px 8px;
+  border: 2px solid #b9c2cc;
+  border-radius: 22px;
+  background: #ffffff;
+  color: #1f2a37;
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 32px;
+  text-align: center;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.marca-si {
+  background: #1b8a5a;
+  border-color: #1b8a5a;
+  color: #ffffff;
+}
+
+.panel-manana {
+  background: #fff4cf;
+  border-color: #e8cf7a;
+}
+
+.inicio .pie {
+  margin-top: 0;
+  padding: 0 6px;
+}
+
+.cartel-ejemplo {
+  background: #1f2a37;
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+
+.cartel-ejemplo a {
+  color: #ffe08a;
+}
+
+/* Tablet apaisada, monitor: todo en una pantalla, sin desplazarse. */
+@media (min-width: 860px) {
+  html {
+    font-size: 18px;
+  }
+
+  .franjas,
+  .paneles {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: stretch;
+    align-items: stretch;
+    margin: 0 -5px;
+  }
+
+  .franja,
+  .panel {
+    -webkit-flex: 1 1 0;
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0 5px 10px;
+  }
+}
+
+/* Si además la pantalla es alta, el plan ocupa todo el alto disponible. */
+@media (min-width: 860px) and (min-height: 600px) {
+  .inicio {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  .franjas {
+    -webkit-flex: 3 0 auto;
+    flex: 3 0 auto;
+  }
+
+  .paneles {
+    -webkit-flex: 2 0 auto;
+    flex: 2 0 auto;
+  }
+}
+
+@media (min-width: 1500px) {
+  html {
+    font-size: 27px;
+  }
+
+  .inicio {
+    padding: 16px 20px;
+  }
+}
+
+@media (min-width: 2200px) {
+  html {
+    font-size: 36px;
+  }
+}
