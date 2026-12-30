@@ -493,6 +493,13 @@ textarea {
   font-weight: 400;
 }
 
+.desplegable {
+  min-height: 44px;
+  padding: 10px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 /* Botón con aspecto de enlace, para acciones menores que igual van por formulario. */
 .enlace {
   min-height: 44px;

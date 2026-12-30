@@ -3,6 +3,7 @@ import { NOMBRE_APP, baseConfigurada } from "@/lib/entorno";
 const ERRORES: Record<string, string> = {
   "sin-base": "Todavía falta conectar la base de datos. Probá más tarde.",
   google: "No pudimos completar el ingreso con Google. Probá de nuevo.",
+  clave: "El correo o la clave no coinciden.",
 };
 
 export default async function Entrar({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
@@ -29,6 +30,25 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<{
           <p className="aviso">Todavía falta conectar la base de datos, así que el ingreso no está disponible.</p>
         )}
       </div>
+
+      {lista ? (
+        <details className="tarjeta">
+          <summary className="desplegable">Entrar con correo y clave (cuentas de prueba)</summary>
+          <form method="post" action="/auth/clave">
+            <label className="campo">
+              Correo
+              <input name="correo" type="email" required maxLength={200} autoComplete="username" />
+            </label>
+            <label className="campo">
+              Clave
+              <input name="clave" type="password" required maxLength={200} autoComplete="current-password" />
+            </label>
+            <button className="boton boton-claro boton-grande" type="submit">
+              Entrar
+            </button>
+          </form>
+        </details>
+      ) : null}
 
       <p className="pie">
         <a href="/">Volver al inicio</a> · <a href="/privacidad">Privacidad</a>
