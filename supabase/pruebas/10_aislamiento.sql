@@ -146,7 +146,7 @@ select pruebas.debe_fallar(
   $$update public.familias set es_plantilla = true$$,
   'una familia no puede convertirse en la plantilla');
 
-select pruebas.debe_fallar($$select * from public.clima_cache$$, 'las cachés no se leen con la sesión de una familia');
+select pruebas.debe_fallar($$select * from public.evangelio_cache$$, 'las cachés no se leen con la sesión de una familia');
 select pruebas.debe_fallar($$select privado.copiar_catalogo_base(gen_random_uuid())$$, 'las funciones internas no se pueden llamar');
 
 -- Una categoría y una actividad nuevas de la familia dos: quedan solo en la familia dos.
@@ -312,8 +312,10 @@ declare
   ]';
   v_otros jsonb := '[{"tipo": "actividad", "lugar_en_plan": "manana", "original": {"id": "y1", "nombre": "Leer"}}]';
 begin
-  assert public.guardar_plan(date '2027-01-02', 'firme', '{}', v_items), 'la primera vez guarda el plan';
-  assert not public.guardar_plan(date '2027-01-02', 'firme', '{}', v_otros), 'la segunda vez no lo pisa';
+  assert (public.guardar_plan(date '2027-01-02', 'firme', '{}', v_items) ->> 'creado')::boolean, 'la primera vez guarda el plan';
+  assert not (public.guardar_plan(date '2027-01-02', 'firme', '{}', v_otros) ->> 'creado')::boolean, 'la segunda vez no lo pisa';
+  assert jsonb_array_length(public.guardar_plan(date '2027-01-02', 'firme', '{}', v_otros) -> 'items') = 3,
+    'y devuelve el plan que ya estaba';
   assert (select count(*) from public.items_plan) = 3, 'el plan conserva sus tres sugerencias';
   assert (select original ->> 'nombre' from public.items_plan where lugar_en_plan = 'manana') = 'Fútbol',
     'la sugerencia original no cambió';
@@ -352,6 +354,78 @@ select pruebas.debe_fallar(
 select pruebas.debe_fallar(
   $$update public.items_plan set elegida = 'alternativa' where lugar_en_plan = 'cena'$$,
   'no se puede elegir una alternativa que no existe');
+
+-- ===========================================================================
+-- Funciones del tablero: cambio aleatorio, tareas y retos, siempre dentro de la propia familia
+-- ===========================================================================
+
+do $$
+declare
+  v_cena uuid := (select id from public.items_plan where lugar_en_plan = 'cena');
+  v_tarea uuid := (select id from public.tareas where nombre = 'Lavar la cocina');
+  v_reto uuid := (select id from public.retos where nombre = 'Contar un chiste');
+  v_ana uuid := (select id from public.integrantes where nombre = 'Ana');
+  v_beto uuid := (select id from public.integrantes where nombre = 'Beto');
+  v_tablero jsonb;
+begin
+  assert public.usar_aleatorio(v_cena, '{"id": "c2", "nombre": "Tortilla"}'), 'el cambio aleatorio se usa una vez';
+  assert not public.usar_aleatorio(v_cena, '{"id": "c3", "nombre": "Sopa"}'), 'y no una segunda';
+  assert not public.reemplazar_por_clima(v_cena, '{"id": "c4", "nombre": "Otra"}', true), 'el clima no pisa lo que la familia cambió';
+  assert public.elegir_opcion(v_cena, 'original'), 'se puede volver a la original';
+  assert (select alternativa ->> 'nombre' from public.items_plan where id = v_cena) = 'Tortilla', 'la alternativa quedó fija';
+
+  perform public.marcar_tarea(v_tarea, date '2027-01-02', 'dia', v_ana);
+  perform public.marcar_tarea(v_tarea, date '2027-01-02', 'dia', v_beto);
+  assert (select count(*) from public.tareas_hechas where tarea_id = v_tarea) = 1, 'marcar dos veces no duplica';
+  assert (select integrante_id from public.tareas_hechas where tarea_id = v_tarea) = v_beto, 'queda el último que la marcó';
+  perform public.desmarcar_tarea(v_tarea, date '2027-01-02', 'dia');
+  assert (select count(*) from public.tareas_hechas where tarea_id = v_tarea) = 0, 'se puede desmarcar';
+
+  perform public.marcar_reto(v_reto, date '2027-01-02', v_ana, true);
+  perform public.marcar_reto(v_reto, date '2027-01-02', v_ana, true);
+  perform public.marcar_reto(v_reto, date '2027-01-02', v_beto, true);
+  perform public.marcar_reto(v_reto, date '2027-01-02', v_beto, false);
+  assert (select count(*) from public.retos_marcados) = 1, 'los retos se marcan por persona';
+
+  v_tablero := public.datos_del_tablero(date '2027-01-02');
+  assert v_tablero -> 'familia' ->> 'nombre' = 'Familia Uno', 'el tablero es el de la propia familia';
+  assert jsonb_array_length(v_tablero -> 'integrantes') = 3, 'trae los integrantes';
+  assert jsonb_array_length(v_tablero -> 'actividades') = 25, 'trae las actividades activas';
+  assert jsonb_array_length(v_tablero -> 'tareas') = 11, 'trae las tareas';
+  assert jsonb_array_length(v_tablero -> 'planes') = 1, 'trae el plan del día';
+  assert jsonb_array_length(v_tablero -> 'planes' -> 0 -> 'items') = 3, 'con sus sugerencias';
+  assert jsonb_array_length(v_tablero -> 'retos_marcados') = 1, 'y los retos marcados';
+  assert jsonb_array_length(v_tablero -> 'tareas_hechas') = 1, 'y la última vez del barrefondo';
+  assert public.quien_soy() ->> 'rol' = 'tablet', 'la tablet sabe quién es';
+  assert public.tipo_de_invitacion('no-existe') is null, 'un código inventado no sirve';
+end;
+$$;
+
+-- Otra cuenta (sin familia) no puede tocar nada de esto aunque conozca los ids.
+reset role;
+insert into pruebas.dato select 'item_cena', id from public.items_plan where lugar_en_plan = 'cena';
+insert into pruebas.dato select 'tarea_f1', id from public.tareas
+  where nombre = 'Hacer la cama' and familia_id = (select valor from pruebas.dato where clave = 'f1');
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000c1"}', false);
+
+do $$
+declare
+  v_cena uuid := (select valor from pruebas.dato where clave = 'item_cena');
+  v_tablero jsonb := public.datos_del_tablero(date '2027-01-02');
+begin
+  assert not public.elegir_opcion(v_cena, 'alternativa'), 'no puede elegir en el plan de otra familia';
+  assert v_tablero -> 'familia' is null or v_tablero ->> 'familia' is null, 'sin familia, el tablero viene vacío';
+  assert jsonb_array_length(v_tablero -> 'planes') = 0, 'y sin planes';
+  assert jsonb_array_length(v_tablero -> 'actividades') = 0, 'y sin catálogo';
+  assert public.quien_soy() ->> 'familia_id' is null, 'no tiene familia';
+end;
+$$;
+
+select pruebas.debe_fallar(
+  format($$select public.marcar_tarea(%L, date '2027-01-02', 'manana', null)$$,
+    (select valor from pruebas.dato where clave = 'tarea_f1')),
+  'no puede marcar tareas de otra familia');
 
 -- ===========================================================================
 -- Administrador: edita el catálogo base, no ve los datos de las familias
@@ -402,6 +476,7 @@ begin
   end loop;
   assert (select count(*) from public.actividades where familia_id = f1) = 25, 'la familia uno sigue intacta';
   assert (select count(*) from public.items_plan where familia_id = f1) = 3, 'el plan de la familia uno sigue ahí';
+  assert (select count(*) from public.retos_marcados where familia_id = f1) = 1, 'y sus retos marcados';
   assert (select count(*) from public.familias where es_plantilla) = 1, 'la plantilla sigue ahí';
 end;
 $$;

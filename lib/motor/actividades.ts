@@ -31,7 +31,15 @@ function esAfuera(a: Actividad): boolean {
 function repetida(a: Actividad, c: Contexto): boolean {
   const ventana = a.esProyecto && a.estadoProyecto === "en_curso" ? DIAS_ENTRE_PROYECTO : c.diasSinRepetir;
   if (ventana <= 0) return false;
-  return c.usos.some((u) => u.actividadId === a.id && Math.abs(diasEntre(u.fecha, c.fecha)) < ventana);
+  const cerca = c.usos.filter((u) => Math.abs(diasEntre(u.fecha, c.fecha)) < ventana);
+  if (cerca.some((u) => u.actividadId === a.id)) return true;
+  // Un proyecto sin empezar tampoco se propone si en esos días ya se propuso otro proyecto:
+  // la idea es arrancar de a uno.
+  if (a.esProyecto && a.estadoProyecto === "sin_empezar") {
+    const proyectos = new Set(c.actividades.filter((x) => x.esProyecto).map((x) => x.id));
+    return cerca.some((u) => proyectos.has(u.actividadId));
+  }
+  return false;
 }
 
 /**
