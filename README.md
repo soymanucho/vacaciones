@@ -37,6 +37,11 @@ variables de entorno del servidor (en Vercel o en `.env.local`, que no se sube a
 | `SUPABASE_URL` | Dirección del proyecto de Supabase |
 | `SUPABASE_PUBLISHABLE_KEY` | Clave pública; solo permite lo que deja la seguridad por fila |
 | `SUPABASE_SECRET_KEY` | Clave secreta; solo para cachés compartidas, altas y administración |
+| `APP_URL` | Opcional: dirección pública de la app, si no es la del pedido |
+| `OPEN_METEO_URL`, `OPEN_METEO_GEO_URL` | Opcionales: otra dirección para el pronóstico y el buscador de localidades (para pruebas) |
+
+El pronóstico sale de [Open-Meteo](https://open-meteo.com/) con la ubicación redondeada a una décima de
+grado, y se guarda unos 45 minutos en la caché de datos de la app.
 
 ## Base de datos
 
@@ -46,6 +51,8 @@ Las migraciones están en `supabase/migrations`:
 - `0002_seguridad.sql`: funciones, permisos y seguridad por fila. Cada familia solo lee y escribe lo suyo;
   los adultos editan el catálogo y la tablet de la casa solo marca, elige y usa el cambio aleatorio.
 - `0003_catalogo_base.sql`: el catálogo que recibe precargado cada familia nueva.
+- `0004_tablero.sql`: las funciones que usa la pantalla de inicio (leer el tablero, guardar el plan,
+  cambio aleatorio, marcar tareas y retos). Corren con los permisos de quien llama.
 
 Las pruebas de aislamiento corren contra un Postgres local, sin tocar el proyecto real: dan de alta dos
 familias, una tablet y una cuenta sin familia, y verifican que ninguna vea ni modifique lo de otra.
