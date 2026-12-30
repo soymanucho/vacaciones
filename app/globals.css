@@ -464,6 +464,27 @@ textarea {
   }
 }
 
+/* ---------- Evangelio: pantalla cómoda para leer ---------- */
+
+.lectura {
+  max-width: 780px;
+}
+
+.lectura .lectura-fecha:first-letter {
+  text-transform: uppercase;
+}
+
+.lectura .lectura-cita {
+  font-size: 1.3rem;
+  margin: 10px 0 16px;
+}
+
+.lectura .lectura-texto {
+  font-size: 1.4rem;
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+
 /* ---------- Formularios ---------- */
 
 .campo {

@@ -125,3 +125,40 @@ describe("etiquetas de los integrantes", () => {
     expect([e.get("1"), e.get("2"), e.get("3")]).toEqual(["A", "Be", "Br"]);
   });
 });
+
+describe("Evangelio del día", () => {
+  const lectura =
+    "En aquel tiempo, Jes&uacute;s dijo a sus disc&iacute;pulos: <br />&laquo;Vengan a m&iacute; todos los que est&aacute;n cansados y agobiados, y yo los aliviar&eacute;.<br />" +
+    "Carguen con mi yugo y aprendan de m&iacute;, que soy manso y humilde de coraz&oacute;n.&raquo;<br /><br />" +
+    'Extra&iacute;do de la Biblia: Libro del Pueblo de Dios. <br /><br />Para recibir cada ma&ntilde;ana el Evangelio por correo electr&oacute;nico, reg&iacute;strese: <a href="http://evangeliodeldia.org" target="_blank">evangeliodeldia.org</a>';
+
+  it("pide el Evangelio en español para la fecha, sin guiones", async () => {
+    const { urlDelFeed } = await import("./evangelio");
+    const url = new URL(urlDelFeed("2027-01-05", "reading"));
+    expect(url.pathname).toBe("/v2/reader.php");
+    expect(Object.fromEntries(url.searchParams)).toEqual({ date: "20270105", type: "reading", lang: "SP", content: "GSP" });
+    expect(new URL(urlDelFeed("2027-01-05", "liturgic_t")).searchParams.has("content")).toBe(false);
+  });
+
+  it("separa el texto de la mención de origen y no deja pasar HTML", async () => {
+    const { interpretarLectura } = await import("./evangelio");
+    const r = interpretarLectura(lectura + "<script>alert(1)</script><img src=x onerror=alert(1)>")!;
+    expect(r.parrafos).toHaveLength(3);
+    expect(r.parrafos[0]).toBe("En aquel tiempo, Jesús dijo a sus discípulos:");
+    expect(r.parrafos[2]).toBe("Carguen con mi yugo y aprendan de mí, que soy manso y humilde de corazón.»");
+    expect(r.notas).toEqual([
+      "Extraído de la Biblia: Libro del Pueblo de Dios.",
+      "Para recibir cada mañana el Evangelio por correo electrónico, regístrese: evangeliodeldia.org",
+    ]);
+    expect(JSON.stringify(r)).not.toMatch(/<|alert/);
+  });
+
+  it("una respuesta vacía o de error no cuenta como lectura", async () => {
+    const { interpretarLectura, interpretarRenglon } = await import("./evangelio");
+    expect(interpretarLectura("")).toBeNull();
+    expect(interpretarLectura("Must be less than 30 days from today<br /><br />")).toBeNull();
+    expect(interpretarRenglon("Must be less than 30 days from today")).toBeNull();
+    expect(interpretarRenglon("Evangelio seg&uacute;n San Lucas 2,36-40.<br /><br />")).toBe("Evangelio según San Lucas 2,36-40.");
+    expect(interpretarRenglon("")).toBeNull();
+  });
+});

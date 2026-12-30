@@ -183,6 +183,11 @@ export function VistaTablero({
         <h1 className="fecha">{fechaLarga(momento.fecha)}</h1>
         {general ? <span className="clima-general">{general}</span> : null}
         <nav className="accesos">
+          {secciones.evangelio ? (
+            <a className="boton boton-claro boton-chico" href="/evangelio">
+              Evangelio del día
+            </a>
+          ) : null}
           <a className="boton boton-claro boton-chico" href="/ajustes">
             Ajustes
           </a>

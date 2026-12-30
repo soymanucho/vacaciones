@@ -38,10 +38,11 @@ variables de entorno del servidor (en Vercel o en `.env.local`, que no se sube a
 | `SUPABASE_PUBLISHABLE_KEY` | Clave pública; solo permite lo que deja la seguridad por fila |
 | `SUPABASE_SECRET_KEY` | Clave secreta; solo para cachés compartidas, altas y administración |
 | `APP_URL` | Opcional: dirección pública de la app, si no es la del pedido |
-| `OPEN_METEO_URL`, `OPEN_METEO_GEO_URL` | Opcionales: otra dirección para el pronóstico y el buscador de localidades (para pruebas) |
+| `OPEN_METEO_URL`, `OPEN_METEO_GEO_URL`, `EVANGELIZO_URL` | Opcionales: otra dirección para el pronóstico, el buscador de localidades y el Evangelio (para pruebas) |
 
 El pronóstico sale de [Open-Meteo](https://open-meteo.com/) con la ubicación redondeada a una décima de
-grado, y se guarda unos 45 minutos en la caché de datos de la app.
+grado, y se guarda unos 45 minutos en la caché de datos de la app. El Evangelio del día sale del feed de
+[Evangelizo](https://evangeliodeldia.org/), se guarda por fecha y es el mismo para todas las familias.
 
 ## Base de datos
 
