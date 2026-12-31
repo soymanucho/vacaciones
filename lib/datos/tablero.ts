@@ -2,6 +2,7 @@ import { FRANJAS, ZONA_POR_DEFECTO, type Franja, type Horarios } from "@/lib/fec
 import type { Umbrales } from "@/lib/motor/clima";
 import type { Ajustes, ClimaGuardado, ItemPlan, Plan, TipoItem } from "@/lib/motor/plan";
 import type { Ocasion, Tarea, TareaHecha } from "@/lib/motor/tareas";
+import { TIPOS_DE_VISITA, type LugarDeVisita, type Visita } from "@/lib/motor/visitas";
 import type { Actividad, ClimaFranja, Comida, EstadoProyecto, Lugar, Opcion, Reto, TipoComida } from "@/lib/motor/tipos";
 
 // Lo que devuelve la función datos_del_tablero de la base, pasado a los tipos de la app.
@@ -42,6 +43,9 @@ export type Tablero = {
   tareasHechas: TareaHecha[];
   retosMarcados: { retoId: string; integranteId: string }[];
   planes: Plan[];
+  maxVisitasSemana: number;
+  lugares: LugarDeVisita[];
+  visitas: Visita[];
 };
 
 type Objeto = Record<string, unknown>;
@@ -111,6 +115,24 @@ export function interpretarClima(valor: unknown): ClimaGuardado | null {
     maxima: numeroONada(c.maxima),
     minima: numeroONada(c.minima),
   };
+}
+
+export function interpretarVisitas(valor: unknown): Visita[] {
+  return lista(valor)
+    .filter((v) => typeof v.id === "string" && typeof v.lugar_id === "string" && typeof v.fecha === "string")
+    .map((v) => {
+      const tipo = uno(v.tipo, TIPOS_DE_VISITA, "invitar");
+      return {
+        id: v.id as string,
+        lugarId: v.lugar_id as string,
+        lugar: texto(v.lugar),
+        fecha: v.fecha as string,
+        franja: uno(v.franja, ["tarde", "noche"] as const, "tarde"),
+        tipo,
+        estado: uno(v.estado, ["sugerida", "confirmada", "descartada"] as const, "sugerida"),
+        motivo: textoONada(v.motivo),
+      };
+    });
 }
 
 const TIPOS_ITEM: readonly TipoItem[] = ["actividad", "comida", "reto"];
@@ -252,5 +274,15 @@ export function interpretarTablero(valor: unknown): Tablero | null {
     planes: (Array.isArray(datos.planes) ? datos.planes : [])
       .map(interpretarPlan)
       .filter((p): p is Plan => p !== null),
+    maxVisitasSemana: numero(c.max_visitas_semana, 2),
+    lugares: lista(datos.lugares)
+      .filter((l) => typeof l.id === "string")
+      .map((l) => ({
+        id: l.id as string,
+        nombre: texto(l.nombre),
+        localidad: textoONada(l.localidad),
+        tiposVisita: TIPOS_DE_VISITA.filter((t) => Array.isArray(l.tipos_visita) && l.tipos_visita.includes(t)),
+      })),
+    visitas: interpretarVisitas(datos.visitas),
   };
 }

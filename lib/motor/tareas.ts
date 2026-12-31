@@ -90,3 +90,22 @@ export function proximaVez(tarea: Tarea, hechas: TareaHecha[], hoy: string): str
   const toca = sumarDias(ultima, tarea.intervaloDias);
   return toca < hoy ? hoy : toca;
 }
+
+/**
+ * Para la vista de la semana: en qué días vencen las tareas "cada N días", suponiendo que
+ * cada una se hace el día que toca. Las que tocan hoy (o vienen atrasadas) se ven en el inicio.
+ */
+export function tareasQueVencen(tareas: Tarea[], hechas: TareaHecha[], hoy: string, hasta: string): Map<string, Tarea[]> {
+  const porDia = new Map<string, Tarea[]>();
+  for (const tarea of tareas) {
+    let dia = proximaVez(tarea, hechas, hoy);
+    while (dia !== null && dia <= hasta) {
+      if (dia > hoy) porDia.set(dia, [...(porDia.get(dia) ?? []), tarea]);
+      dia = sumarDias(dia, tarea.intervaloDias!);
+    }
+  }
+  for (const lista of porDia.values()) {
+    lista.sort((a, b) => a.orden - b.orden || a.nombre.localeCompare(b.nombre, "es"));
+  }
+  return porDia;
+}

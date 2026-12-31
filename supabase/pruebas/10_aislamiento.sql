@@ -401,9 +401,59 @@ begin
 end;
 $$;
 
+-- Visitas: se proponen sin pasarse del máximo, se confirman o descartan, y son de cada familia.
+reset role;
+insert into public.lugares (familia_id, nombre, tipo, localidad)
+  select valor, 'Primos de prueba', 'primos', 'Villa Ejemplo' from pruebas.dato where clave = 'f1';
+insert into pruebas.dato select 'lugar_f1', id from public.lugares where nombre = 'Primos de prueba';
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b1"}', false);
+
+do $$
+declare
+  v_lugar uuid := (select valor from pruebas.dato where clave = 'lugar_f1');
+  v_propuestas jsonb := jsonb_build_array(
+    jsonb_build_object('lugar_id', v_lugar, 'fecha', '2027-01-04', 'franja', 'tarde', 'tipo', 'ir'),
+    jsonb_build_object('lugar_id', v_lugar, 'fecha', '2027-01-04', 'franja', 'noche', 'tipo', 'invitar'),
+    jsonb_build_object('lugar_id', v_lugar, 'fecha', '2027-01-06', 'franja', 'noche', 'tipo', 'ir_dormir'),
+    jsonb_build_object('lugar_id', v_lugar, 'fecha', '2027-01-07', 'franja', 'tarde', 'tipo', 'invitar'),
+    jsonb_build_object('lugar_id', v_lugar, 'fecha', '2027-02-01', 'franja', 'tarde', 'tipo', 'invitar'));
+  v_visitas jsonb;
+  v_una uuid;
+begin
+  v_visitas := public.proponer_visitas(date '2027-01-03', date '2027-01-09', 2, v_propuestas);
+  assert jsonb_array_length(v_visitas) = 2, 'propone hasta el máximo por semana';
+  assert v_visitas -> 0 ->> 'fecha' = '2027-01-04' and v_visitas -> 1 ->> 'fecha' = '2027-01-06',
+    'una sola por día, y solo dentro de la semana pedida';
+  assert v_visitas -> 0 ->> 'estado' = 'sugerida' and v_visitas -> 0 ->> 'lugar' = 'Primos de prueba',
+    'quedan como sugeridas, con el nombre del lugar';
+  assert jsonb_array_length(public.proponer_visitas(date '2027-01-03', date '2027-01-09', 2, v_propuestas)) = 2,
+    'volver a proponer no agrega más';
+
+  v_una := (v_visitas -> 0 ->> 'id')::uuid;
+  assert public.cambiar_visita(v_una, 'descartada'), 'se puede descartar';
+  assert jsonb_array_length(public.proponer_visitas(date '2027-01-03', date '2027-01-09', 2, v_propuestas)) = 2,
+    'descartar una no hace aparecer otra';
+  assert public.cambiar_visita(v_una, 'confirmada'), 'y confirmar';
+
+  assert public.agregar_visita(v_lugar, date '2027-01-08', 'noche', 'invitar_dormir') is not null,
+    'la familia puede cargar una visita propia';
+  v_visitas := public.datos_del_tablero(date '2027-01-02') -> 'visitas';
+  assert jsonb_array_length(v_visitas) = 3, 'el tablero trae las visitas';
+  assert v_visitas -> 2 ->> 'estado' = 'confirmada', 'la que carga la familia ya queda confirmada';
+  assert jsonb_array_length(public.datos_del_tablero(date '2027-01-02') -> 'lugares') = 1, 'y los lugares';
+end;
+$$;
+
+select pruebas.debe_fallar(
+  format($$select public.agregar_visita(%L, date '2027-01-05', 'tarde', 'ir_dormir')$$,
+    (select valor from pruebas.dato where clave = 'lugar_f1')),
+  'las visitas de dormir van a la noche');
+
 -- Otra cuenta (sin familia) no puede tocar nada de esto aunque conozca los ids.
 reset role;
 insert into pruebas.dato select 'item_cena', id from public.items_plan where lugar_en_plan = 'cena';
+insert into pruebas.dato select 'visita_f1', id from public.visitas where fecha = date '2027-01-04';
 insert into pruebas.dato select 'tarea_f1', id from public.tareas
   where nombre = 'Hacer la cama' and familia_id = (select valor from pruebas.dato where clave = 'f1');
 set role authenticated;
@@ -419,8 +469,20 @@ begin
   assert jsonb_array_length(v_tablero -> 'planes') = 0, 'y sin planes';
   assert jsonb_array_length(v_tablero -> 'actividades') = 0, 'y sin catálogo';
   assert public.quien_soy() ->> 'familia_id' is null, 'no tiene familia';
+  assert jsonb_array_length(v_tablero -> 'visitas') = 0 and jsonb_array_length(v_tablero -> 'lugares') = 0,
+    'ni ve visitas ni lugares de otra familia';
+  assert not public.cambiar_visita((select valor from pruebas.dato where clave = 'visita_f1'), 'descartada'),
+    'no puede descartar visitas de otra familia';
 end;
 $$;
+
+select pruebas.debe_fallar(
+  format($$select public.agregar_visita(%L, date '2027-01-05', 'tarde', 'ir')$$,
+    (select valor from pruebas.dato where clave = 'lugar_f1')),
+  'no puede cargar visitas en otra familia');
+select pruebas.debe_fallar(
+  $$select public.proponer_visitas(date '2027-01-03', date '2027-01-09', 2, '[]')$$,
+  'sin familia no se proponen visitas');
 
 select pruebas.debe_fallar(
   format($$select public.marcar_tarea(%L, date '2027-01-02', 'manana', null)$$,
@@ -477,6 +539,7 @@ begin
   assert (select count(*) from public.actividades where familia_id = f1) = 25, 'la familia uno sigue intacta';
   assert (select count(*) from public.items_plan where familia_id = f1) = 3, 'el plan de la familia uno sigue ahí';
   assert (select count(*) from public.retos_marcados where familia_id = f1) = 1, 'y sus retos marcados';
+  assert (select count(*) from public.visitas where familia_id = f1 and estado = 'confirmada') = 2, 'y sus visitas';
   assert (select count(*) from public.familias where es_plantilla) = 1, 'la plantilla sigue ahí';
 end;
 $$;

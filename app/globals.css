@@ -485,6 +485,138 @@ textarea {
   margin-bottom: 16px;
 }
 
+/* ---------- La semana, día por día ---------- */
+
+.semana {
+  max-width: 900px;
+}
+
+.semana .dia-de-semana {
+  margin-top: 12px;
+  padding: 12px 16px;
+}
+
+.semana .dia-de-semana h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.semana .dia-de-semana h2:first-letter {
+  text-transform: uppercase;
+}
+
+.semana .tarjeta h2 {
+  margin-top: 0;
+}
+
+.semana .clima-del-dia {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.franja-de-semana {
+  margin-top: 6px;
+}
+
+.franja-de-semana .rotulo {
+  display: block;
+  margin-top: 0;
+}
+
+.actividad-de-semana {
+  display: block;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.semana .visita {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #fff4cf;
+  border: 1px solid #e8cf7a;
+}
+
+/* En pantallas angostas los botones de la visita van debajo del texto. */
+.semana .visita {
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+}
+
+.semana .visita .crece {
+  -webkit-flex: 1 1 100%;
+  flex: 1 1 100%;
+  margin-bottom: 8px;
+}
+
+.semana .visita .boton {
+  margin-left: 0;
+  margin-right: 8px;
+}
+
+.semana .visita-confirmada {
+  background: #e3f4ea;
+  border-color: #9fd3b6;
+}
+
+.semana .visita-descartada {
+  background: #f3efe6;
+  border-color: #e0d5bf;
+  color: #55606e;
+}
+
+.semana .visita .nota {
+  display: block;
+  margin-left: 0;
+  padding: 0;
+  background: none;
+  color: #55606e;
+  font-weight: 400;
+}
+
+.semana .vencen {
+  margin: 10px 0 0;
+}
+
+.tachado {
+  text-decoration: line-through;
+}
+
+.aviso-visita {
+  font-weight: 700;
+  color: #8a3a00;
+}
+
+@media (min-width: 700px) {
+  .semana .visita {
+    -webkit-flex-wrap: nowrap;
+    flex-wrap: nowrap;
+  }
+
+  .semana .visita .crece {
+    -webkit-flex: 1 1 auto;
+    flex: 1 1 auto;
+    margin-bottom: 0;
+  }
+
+  .semana .visita .boton {
+    margin-left: 8px;
+    margin-right: 0;
+  }
+
+  .franjas-de-semana {
+    display: -webkit-flex;
+    display: flex;
+  }
+
+  .franja-de-semana {
+    -webkit-flex: 1 1 0;
+    flex: 1 1 0;
+    min-width: 0;
+    padding-right: 12px;
+  }
+}
+
 /* ---------- Formularios ---------- */
 
 .campo {
@@ -724,6 +856,15 @@ textarea {
   .tira-manana {
     padding: 4px 10px;
     margin-bottom: 4px;
+  }
+}
+
+@media (min-width: 860px) {
+  /* Un solo renglón, para que el día siga entrando de alto; el aviso de la visita va primero. */
+  .tira-manana {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 

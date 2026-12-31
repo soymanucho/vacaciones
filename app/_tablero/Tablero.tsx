@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import type { ComidaDelCatalogo, Integrante, Tablero } from "@/lib/datos/tablero";
-import { FRANJAS, NOMBRE_FRANJA, fechaCorta, fechaLarga, type Franja, type Momento } from "@/lib/fecha";
+import { FRANJAS, NOMBRE_FRANJA, esMomentoDePlanear, fechaCorta, fechaLarga, type Franja, type Momento } from "@/lib/fecha";
 import { iconoDeClima, textoDeClima } from "@/lib/motor/clima";
 import { opcionElegida, otraOpcion, type ClimaGuardado, type ItemPlan, type Plan } from "@/lib/motor/plan";
 import { tareasDelDia, type Ocasion, type TareaDelDia } from "@/lib/motor/tareas";
 import type { TipoComida } from "@/lib/motor/tipos";
+import { textoDeVisita, visitasDelDia } from "@/lib/motor/visitas";
 import { etiquetas } from "@/lib/texto";
 
 // La pantalla de inicio: todo el día de hoy de un pantallazo. Se arma entera en el servidor
@@ -174,6 +175,13 @@ export function VistaTablero({
   const retos = secciones.retos ? hoy.items.filter((i) => i.tipo === "reto") : [];
   const general = climaGeneral(hoy.clima);
   const sinUbicacion = familia.latitud === null || familia.longitud === null;
+  // Las visitas confirmadas de hoy ocupan su franja; las de mañana se avisan desde hoy.
+  const visitasDeHoy = secciones.visitas
+    ? visitasDelDia(tablero.visitas, momento.fecha).filter((v) => v.estado === "confirmada")
+    : [];
+  const visitasDeManana = secciones.visitas && manana ? visitasDelDia(tablero.visitas, manana.fecha) : [];
+  // Los domingos desde la tarde, la semana que viene queda a mano.
+  const planearSemana = esMomentoDePlanear(momento, tablero.horarios);
 
   return (
     <main className="inicio">
@@ -188,6 +196,9 @@ export function VistaTablero({
               Evangelio del día
             </a>
           ) : null}
+          <a className={`boton boton-chico ${planearSemana ? "boton-destacado" : "boton-claro"}`} href="/semana">
+            {planearSemana ? "Planear la semana" : "Semana"}
+          </a>
           <a className="boton boton-claro boton-chico" href="/ajustes">
             Ajustes
           </a>
@@ -202,6 +213,7 @@ export function VistaTablero({
           const tipoComida = COMIDA_DE_FRANJA[franja];
           const comida = secciones.comidas ? buscar(hoy, "comida", tipoComida) : null;
           const tareasDeLaFranja = tareas.filter((t) => FRANJA_DE_OCASION[t.ocasion] === franja);
+          const visita = visitasDeHoy.find((v) => v.franja === franja);
           return (
             <article key={franja} className={`franja franja-${franja}${actual ? " franja-actual" : ""}`}>
               <div className="franja-cabecera">
@@ -214,8 +226,13 @@ export function VistaTablero({
                 ) : null}
               </div>
 
-              <p className="rotulo">Para hacer</p>
-              {actividad ? (
+              <p className="rotulo">{visita ? "Visita" : "Para hacer"}</p>
+              {visita ? (
+                <div className="actividad">
+                  {textoDeVisita(visita)}
+                  {actividad ? <span className="extra">si queda tiempo: {opcionElegida(actividad).nombre}</span> : null}
+                </div>
+              ) : actividad ? (
                 <Sugerencia item={actividad} clase="actividad" editable />
               ) : (
                 <p className="suave">Sin sugerencia para esta franja.</p>
@@ -313,6 +330,12 @@ export function VistaTablero({
       {manana ? (
         <p className="tira-manana">
           <strong>Mañana, {fechaCorta(manana.fecha)}:</strong>{" "}
+          {visitasDeManana.map((v) => (
+            <span className="aviso-visita" key={v.id}>
+              {textoDeVisita(v)}, a la {v.franja}
+              {v.estado === "sugerida" ? " (falta confirmar)" : ""} ·{" "}
+            </span>
+          ))}
           {manana.clima ? `${climaGeneral(manana.clima)} · ` : ""}
           {FRANJAS.map((franja) => buscar(manana, "actividad", franja))
             .filter((i): i is ItemPlan => i !== null)

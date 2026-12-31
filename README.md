@@ -54,6 +54,8 @@ Las migraciones están en `supabase/migrations`:
 - `0003_catalogo_base.sql`: el catálogo que recibe precargado cada familia nueva.
 - `0004_tablero.sql`: las funciones que usa la pantalla de inicio (leer el tablero, guardar el plan,
   cambio aleatorio, marcar tareas y retos). Corren con los permisos de quien llama.
+- `0005_visitas.sql`: los lugares y las visitas en el tablero, y las funciones para proponer, agregar,
+  confirmar y descartar visitas.
 
 Las pruebas de aislamiento corren contra un Postgres local, sin tocar el proyecto real: dan de alta dos
 familias, una tablet y una cuenta sin familia, y verifican que ninguna vea ni modifique lo de otra.

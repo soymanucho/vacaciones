@@ -102,6 +102,29 @@ describe("lectura del tablero", () => {
     expect(t.retosMarcados).toEqual([{ retoId: "r1", integranteId: "i1" }]);
   });
 
+  it("lee los lugares y las visitas, y sin datos quedan vacíos", () => {
+    const sin = interpretarTablero(crudo)!;
+    expect(sin.maxVisitasSemana).toBe(2);
+    expect(sin.lugares).toEqual([]);
+    expect(sin.visitas).toEqual([]);
+
+    const t = interpretarTablero({
+      ...crudo,
+      configuracion: { ...crudo.configuracion, max_visitas_semana: 1 },
+      lugares: [{ id: "l1", nombre: "Primos", tipo: "primos", localidad: "Villa Ejemplo", tipos_visita: ["ir", "volar", "invitar"] }],
+      visitas: [
+        { id: "v1", lugar_id: "l1", lugar: "Primos", fecha: "2027-01-06", franja: "noche", tipo: "ir_dormir", estado: "confirmada", motivo: null },
+        { id: "v2", lugar_id: "l1", lugar: "Primos", fecha: "2027-01-07", franja: "rara", tipo: "raro", estado: "raro" },
+        { id: "v3", fecha: "2027-01-08" },
+      ],
+    })!;
+    expect(t.maxVisitasSemana).toBe(1);
+    expect(t.lugares).toEqual([{ id: "l1", nombre: "Primos", localidad: "Villa Ejemplo", tiposVisita: ["invitar", "ir"] }]);
+    expect(t.visitas).toHaveLength(2);
+    expect(t.visitas[0]).toEqual({ id: "v1", lugarId: "l1", lugar: "Primos", fecha: "2027-01-06", franja: "noche", tipo: "ir_dormir", estado: "confirmada", motivo: null });
+    expect(t.visitas[1]).toMatchObject({ franja: "tarde", tipo: "invitar", estado: "sugerida" });
+  });
+
   it("descarta las sugerencias mal formadas y no confía en una elección sin alternativa", () => {
     const plan = interpretarTablero(crudo)!.planes[0];
     expect(plan.items.map((i) => i.id)).toEqual(["x1"]);

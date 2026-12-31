@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   diasEntre,
+  esMomentoDePlanear,
   fechaLarga,
   franjaDeHora,
   instanteDe,
@@ -47,5 +48,17 @@ describe("fechas en la zona de la familia", () => {
 
   it("convierte una hora local en el instante correcto", () => {
     expect(instanteDe("2027-01-02", 7).toISOString()).toBe("2027-01-02T10:00:00.000Z");
+  });
+});
+
+describe("acceso destacado a la semana", () => {
+  it("se destaca los domingos desde la tarde", () => {
+    // 2027-01-10 es domingo.
+    expect(esMomentoDePlanear({ fecha: "2027-01-10", hora: 12 })).toBe(false);
+    expect(esMomentoDePlanear({ fecha: "2027-01-10", hora: 13 })).toBe(true);
+    expect(esMomentoDePlanear({ fecha: "2027-01-10", hora: 23 })).toBe(true);
+    expect(esMomentoDePlanear({ fecha: "2027-01-09", hora: 18 })).toBe(false);
+    expect(esMomentoDePlanear({ fecha: "2027-01-11", hora: 18 })).toBe(false);
+    expect(esMomentoDePlanear({ fecha: "2027-01-10", hora: 14 }, { manana: 7, tarde: 15, noche: 20, fin: 24 })).toBe(false);
   });
 });

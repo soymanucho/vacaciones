@@ -5,6 +5,7 @@ import { VistaTablero } from "@/app/_tablero/Tablero";
 import { prepararDia } from "@/lib/datos/dia";
 import { traerPronostico } from "@/lib/datos/pronostico";
 import { abrirTablero } from "@/lib/datos/sesion";
+import { prepararVisitas } from "@/lib/datos/visitas";
 import { FRANJAS, franjaDeHora, horasDeFranja, momentoEnZona, segundosHastaRecarga, sumarDias } from "@/lib/fecha";
 
 export default async function Inicio({ searchParams }: { searchParams: Promise<{ aviso?: string | string[] }> }) {
@@ -38,6 +39,8 @@ export default async function Inicio({ searchParams }: { searchParams: Promise<{
     franjasPasadas: [],
     horas,
   });
+
+  await prepararVisitas(supabase, tablero, momento.fecha);
 
   return (
     <>

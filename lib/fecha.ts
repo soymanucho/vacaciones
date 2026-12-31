@@ -96,6 +96,11 @@ export function diaSemanaDe(fecha: string): number {
   return new Date(fecha + "T12:00:00Z").getUTCDay();
 }
 
+/** Los domingos desde la tarde es el momento de mirar la semana que viene. */
+export function esMomentoDePlanear(m: Pick<Momento, "fecha" | "hora">, h: Horarios = HORARIOS_POR_DEFECTO): boolean {
+  return diaSemanaDe(m.fecha) === 0 && m.hora >= h.tarde;
+}
+
 const NOMBRES_DIA = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
 const NOMBRES_MES = [
   "enero", "febrero", "marzo", "abril", "mayo", "junio",

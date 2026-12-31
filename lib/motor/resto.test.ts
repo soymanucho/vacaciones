@@ -4,7 +4,7 @@ import { azarConSemilla } from "./azar";
 import { comidasBase, retosBase } from "./catalogo-de-prueba";
 import { iconoDeClima, llueveDeDia, resumirDia, type HoraPronostico } from "./clima";
 import { nombreDeReto, sugerirComida, sugerirRetos } from "./comidas";
-import { proximaVez, tareasDelDia, type Tarea, type TareaHecha } from "./tareas";
+import { proximaVez, tareasDelDia, tareasQueVencen, type Tarea, type TareaHecha } from "./tareas";
 
 const SEMILLAS = Array.from({ length: 200 }, (_, i) => i + 1);
 
@@ -170,6 +170,19 @@ describe("tareas de la casa", () => {
     expect(aparece(conAtraso, "2027-01-22")).toHaveLength(0);
     expect(aparece(conAtraso, "2027-01-25")).toHaveLength(1);
     expect(proximaVez(barrefondo, conAtraso, "2027-01-16")).toBe("2027-01-25");
+  });
+
+  it("la vista de la semana sabe qué día vence cada tarea", () => {
+    const cada3 = tarea("Regar las plantas", { recurrencia: "cada_n_dias", intervaloDias: 3 });
+    const diaria = tarea("Hacer la cama", { franjas: ["manana"] });
+    const marcas = [hecha(barrefondo.id, "2027-01-05"), hecha(cada3.id, "2027-01-09")];
+    const vencen = tareasQueVencen([barrefondo, cada3, diaria], marcas, "2027-01-10", "2027-01-17");
+    // El barrefondo, 10 días después de la última vez; las plantas, cada 3 días; las diarias no se listan.
+    expect([...vencen.keys()].sort()).toEqual(["2027-01-12", "2027-01-15"]);
+    expect(vencen.get("2027-01-15")!.map((t) => t.nombre).sort()).toEqual(["Pasar el barrefondo", "Regar las plantas"]);
+    // Lo que toca hoy o viene atrasado se ve en el inicio: acá aparece recién la vuelta siguiente.
+    const atrasada = tareasQueVencen([cada3], [hecha(cada3.id, "2027-01-02")], "2027-01-10", "2027-01-17");
+    expect([...atrasada.keys()].sort()).toEqual(["2027-01-13", "2027-01-16"]);
   });
 
   it("una tarea cada N días que nunca se hizo toca ya", () => {
