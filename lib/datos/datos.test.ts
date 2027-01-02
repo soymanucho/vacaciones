@@ -185,3 +185,22 @@ describe("Evangelio del día", () => {
     expect(interpretarRenglon("")).toBeNull();
   });
 });
+
+describe("pantallas de la casa", () => {
+  it("arma el enlace y valida la clave", async () => {
+    const { claveValida, correoDePantalla, enlaceDePantalla, interpretarPantallas } = await import("./pantallas");
+    const id = "0F0E0D0C-0000-4000-8000-000000000001";
+    expect(correoDePantalla(id)).toBe("pantalla-0f0e0d0c-0000-4000-8000-000000000001@example.com");
+    const enlace = new URL(enlaceDePantalla("https://app.example/", id, "abc-DEF_123abc-DEF_123abc"));
+    expect(enlace.origin + enlace.pathname).toBe("https://app.example/pantalla");
+    expect(enlace.searchParams.get("p")).toBe(id);
+    expect(enlace.searchParams.get("c")).toBe("abc-DEF_123abc-DEF_123abc");
+    expect(claveValida("abc-DEF_123abc-DEF_123abc")).toBe(true);
+    expect(claveValida("corta")).toBe(false);
+    expect(claveValida("con espacios y signos raros !!!!!!!")).toBe(false);
+    expect(interpretarPantallas([{ id: "p1", nombre: "", creada_en: "2027-01-06T12:00:00+00:00" }, { nombre: "sin id" }, null])).toEqual([
+      { id: "p1", nombre: "Pantalla de la casa", creadaEn: "2027-01-06" },
+    ]);
+    expect(interpretarPantallas(null)).toEqual([]);
+  });
+});

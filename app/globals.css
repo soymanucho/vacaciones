@@ -485,6 +485,39 @@ textarea {
   margin-bottom: 16px;
 }
 
+/* ---------- Ajustes: pantallas de la casa ---------- */
+
+.hoja .tarjeta h2 {
+  margin-top: 0;
+}
+
+.enlace-nuevo {
+  background: #e3f4ea;
+  border: 1px solid #9fd3b6;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+
+.enlace-para-copiar {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid #b9c2cc;
+  border-radius: 8px;
+  background: #ffffff;
+  font-family: monospace;
+  font-size: 0.95rem;
+  word-break: break-all;
+}
+
+.renglon-de-pantalla {
+  padding: 6px 0;
+  border-top: 1px solid #efe7d6;
+  margin-bottom: 8px;
+}
+
 /* ---------- La semana, día por día ---------- */
 
 .semana {
@@ -865,6 +898,79 @@ textarea {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+}
+
+/* Solo se ven en pantallas bajas, en lugar de los rótulos y títulos que ahí se esconden. */
+.rotulo-corto {
+  display: none;
+}
+
+/* Pantalla apaisada y baja (un Nest Hub mide 1024×600): se ahorra alto en rótulos, títulos y márgenes. */
+@media (min-width: 860px) and (max-height: 660px) {
+  .inicio {
+    padding: 4px 8px 0;
+  }
+
+  .encabezado {
+    margin-bottom: 2px;
+  }
+
+  .encabezado .accesos .boton {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  .franja .rotulo,
+  .panel h2 {
+    display: none;
+  }
+
+  .rotulo-corto {
+    display: inline;
+    font-weight: 400;
+    color: #6a7480;
+  }
+
+  .franja {
+    padding: 2px 10px 2px;
+    margin-bottom: 4px;
+    border-top-width: 6px;
+  }
+
+  .franja-actual {
+    border-top-width: 6px;
+  }
+
+  .franja-cabecera {
+    margin-bottom: 0;
+  }
+
+  .franja-cabecera h2 {
+    font-size: 1.1rem;
+  }
+
+  .franja-cabecera .clima {
+    font-size: 1.1rem;
+  }
+
+  .panel {
+    padding: 2px 10px 2px;
+    margin-bottom: 4px;
+  }
+
+  .renglon {
+    border-top: 0;
+  }
+
+  .tareas-de-franja {
+    margin-top: 0;
+    padding-top: 0;
+  }
+
+  .tira-manana {
+    padding: 2px 10px;
+    margin-bottom: 2px;
   }
 }
 

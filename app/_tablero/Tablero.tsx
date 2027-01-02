@@ -91,11 +91,18 @@ function Sugerencia({
   );
 }
 
-function Comida({ nombre, comida }: { nombre: string; comida: ComidaDelCatalogo | undefined }) {
-  if (!comida || comida.ingredientes.length === 0) return <>{nombre}</>;
+/** `rotulo` solo se ve en pantallas bajas, donde no entra el rótulo en un renglón aparte. */
+function Comida({ rotulo, nombre, comida }: { rotulo: string; nombre: string; comida: ComidaDelCatalogo | undefined }) {
+  const texto = (
+    <>
+      <span className="rotulo-corto">{rotulo}: </span>
+      {nombre}
+    </>
+  );
+  if (!comida || comida.ingredientes.length === 0) return texto;
   return (
     <details>
-      <summary>{nombre}</summary>
+      <summary>{texto}</summary>
       <p className="ingredientes">{comida.ingredientes.join(" · ")}</p>
     </details>
   );
@@ -242,7 +249,11 @@ export function VistaTablero({
                 <>
                   <p className="rotulo">{NOMBRE_COMIDA[tipoComida]}</p>
                   <Sugerencia item={comida} clase="comida" editable>
-                    <Comida nombre={opcionElegida(comida).nombre} comida={comidas.get(opcionElegida(comida).id)} />
+                    <Comida
+                      rotulo={NOMBRE_COMIDA[tipoComida]}
+                      nombre={opcionElegida(comida).nombre}
+                      comida={comidas.get(opcionElegida(comida).id)}
+                    />
                   </Sugerencia>
                 </>
               ) : null}
@@ -295,7 +306,10 @@ export function VistaTablero({
               const elegido = opcionElegida(reto);
               return (
                 <div className="reto" key={reto.id}>
-                  <Sugerencia item={reto} clase="texto" editable />
+                  <Sugerencia item={reto} clase="texto" editable>
+                    <span className="rotulo-corto">Reto: </span>
+                    {elegido.nombre}
+                  </Sugerencia>
                   {integrantes.length > 0 ? (
                     <form method="post" action="/acciones/reto" className="marcas marcas-reto">
                       <input type="hidden" name="reto" value={elegido.id} />

@@ -4,6 +4,7 @@ const ERRORES: Record<string, string> = {
   "sin-base": "Todavía falta conectar la base de datos. Probá más tarde.",
   google: "No pudimos completar el ingreso con Google. Probá de nuevo.",
   clave: "El correo o la clave no coinciden.",
+  pantalla: "Ese enlace de pantalla ya no sirve. Pedile a un adulto de la familia que cree uno nuevo desde Ajustes.",
 };
 
 export default async function Entrar({ searchParams }: { searchParams: Promise<{ error?: string }> }) {

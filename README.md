@@ -44,6 +44,27 @@ El pronóstico sale de [Open-Meteo](https://open-meteo.com/) con la ubicación r
 grado, y se guarda unos 45 minutos en la caché de datos de la app. El Evangelio del día sale del feed de
 [Evangelizo](https://evangeliodeldia.org/), se guarda por fecha y es el mismo para todas las familias.
 
+## Pantallas de la casa
+
+Una tablet, un monitor o una pantalla inteligente puede mostrar el día sin que nadie escriba un correo ni
+una clave. Desde **Ajustes → Pantallas de la casa**, un adulto crea un enlace para cada pantalla. El enlace
+se muestra una sola vez y lleva la clave, así que hay que tratarlo como una contraseña; se puede dar de baja
+cuando se quiera. Quien entra con ese enlace puede marcar, elegir y usar «Aleatorio», pero no editar.
+
+En una tablet o una PC alcanza con abrir el enlace una vez en el navegador. Un Google Nest Hub no tiene
+navegador propio: hay que mandarle la página desde otra computadora de la misma red, por ejemplo con
+[catt](https://github.com/skorokithakis/catt):
+
+```sh
+pip install catt
+catt scan                                    # muestra el nombre de la pantalla
+catt -d "Nombre del Nest Hub" cast_site "https://…/pantalla?p=…&c=…"
+```
+
+El Nest Hub corta solo lo que se le manda después de un rato sin que nadie lo toque. Para que quede fijo hay
+que repetir el comando cada tanto (una tarea programada en una computadora que esté siempre prendida). El
+inicio tiene una versión más compacta para pantallas bajas como esa (1024×600).
+
 ## Base de datos
 
 Las migraciones están en `supabase/migrations`:
@@ -56,6 +77,8 @@ Las migraciones están en `supabase/migrations`:
   cambio aleatorio, marcar tareas y retos). Corren con los permisos de quien llama.
 - `0005_visitas.sql`: los lugares y las visitas en el tablero, y las funciones para proponer, agregar,
   confirmar y descartar visitas.
+- `0006_pantallas.sql`: las pantallas de la casa. Un adulto crea un enlace para cada una; la pantalla entra
+  con ese enlace y tiene el rol limitado de tablet.
 
 Las pruebas de aislamiento corren contra un Postgres local, sin tocar el proyecto real: dan de alta dos
 familias, una tablet y una cuenta sin familia, y verifican que ninguna vea ni modifique lo de otra.

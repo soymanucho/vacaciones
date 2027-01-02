@@ -490,6 +490,95 @@ select pruebas.debe_fallar(
   'no puede marcar tareas de otra familia');
 
 -- ===========================================================================
+-- Pantallas de la casa: las crea y las da de baja un adulto; entran con el rol "tablet"
+-- ===========================================================================
+
+-- a1 es adulto de la familia 1.
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1"}', false);
+
+do $$
+declare
+  v jsonb := public.crear_pantalla('  Cocina  ');
+  v_id uuid := (v ->> 'id')::uuid;
+begin
+  assert char_length(v ->> 'clave') >= 32, 'devuelve una clave larga para el enlace';
+  assert (select count(*) from jsonb_array_elements(public.pantallas()) p
+    where p ->> 'id' = v_id::text and p ->> 'nombre' = 'Cocina') = 1, 'el adulto ve la pantalla, con el nombre prolijo';
+  -- La familia ya tenía una tablet vinculada de antes.
+  assert jsonb_array_length(public.pantallas()) = 2, 'y solo las de su familia';
+  insert into pruebas.dato values ('pantalla_f1', v_id);
+end;
+$$;
+
+reset role;
+do $$
+declare
+  v_id uuid := (select valor from pruebas.dato where clave = 'pantalla_f1');
+  u auth.users;
+begin
+  select * into u from auth.users where id = v_id;
+  assert u.email = 'pantalla-' || v_id || '@example.com', 'la cuenta no lleva ningún dato de la familia';
+  assert u.encrypted_password like '$2%' and u.email_confirmed_at is not null, 'la clave queda resumida, no en claro';
+  assert (select count(*) from auth.identities where user_id = v_id and provider = 'email') = 1, 'con su identidad';
+  assert (select rol from public.usuarios where user_id = v_id) = 'tablet', 'y entra con el rol tablet';
+end;
+$$;
+set role authenticated;
+
+-- La pantalla ve el día de su familia, pero no crea ni da de baja pantallas ni las lista.
+select set_config('request.jwt.claims',
+  format('{"sub":"%s"}', (select valor from pruebas.dato where clave = 'pantalla_f1')), false);
+do $$
+begin
+  assert public.quien_soy() ->> 'rol' = 'tablet', 'la pantalla entra como tablet';
+  assert public.datos_del_tablero(date '2027-01-02') -> 'familia' ->> 'id'
+    = (select valor::text from pruebas.dato where clave = 'f1'), 've el tablero de su familia';
+  assert jsonb_array_length(public.pantallas()) = 0, 'no lista las pantallas';
+end;
+$$;
+select pruebas.debe_fallar($$select public.crear_pantalla('Otra')$$, 'una pantalla no puede crear otra');
+select pruebas.debe_fallar(
+  format($$select public.quitar_pantalla(%L)$$, (select valor from pruebas.dato where clave = 'pantalla_f1')),
+  'ni darse de baja');
+
+-- Un adulto de otra familia no la ve ni la puede dar de baja.
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a2"}', false);
+do $$
+begin
+  assert jsonb_array_length(public.pantallas()) = 0, 'otra familia no ve la pantalla';
+  assert not public.quitar_pantalla((select valor from pruebas.dato where clave = 'pantalla_f1')),
+    'ni la puede dar de baja';
+  assert not public.quitar_pantalla('00000000-0000-0000-0000-0000000000a1'),
+    'y nadie da de baja la cuenta de una persona por esta vía';
+end;
+$$;
+
+-- El adulto de la familia la da de baja: se borra la cuenta entera. Y hay un tope de pantallas.
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1"}', false);
+do $$
+declare
+  v_id uuid := (select valor from pruebas.dato where clave = 'pantalla_f1');
+begin
+  assert not public.quitar_pantalla('00000000-0000-0000-0000-0000000000a1'), 'no se da de baja a sí mismo';
+  assert public.quitar_pantalla(v_id), 'el adulto da de baja la pantalla';
+  assert jsonb_array_length(public.pantallas()) = 1, 'y deja de figurar';
+  perform public.crear_pantalla(null) from generate_series(1, 4);
+  assert public.pantallas() -> 4 ->> 'nombre' = 'Pantalla de la casa', 'sin nombre, lleva uno genérico';
+end;
+$$;
+select pruebas.debe_fallar($$select public.crear_pantalla('Una más')$$, 'hay un tope de pantallas por familia');
+
+reset role;
+do $$
+begin
+  assert not exists (select 1 from auth.users
+    where id = (select valor from pruebas.dato where clave = 'pantalla_f1')), 'la cuenta dada de baja ya no existe';
+  assert exists (select 1 from auth.users where id = '00000000-0000-0000-0000-0000000000a1'), 'la del adulto sigue';
+end;
+$$;
+set role authenticated;
+
+-- ===========================================================================
 -- Administrador: edita el catálogo base, no ve los datos de las familias
 -- ===========================================================================
 
